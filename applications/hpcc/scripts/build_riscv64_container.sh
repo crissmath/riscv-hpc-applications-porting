@@ -70,9 +70,13 @@ docker run --rm -i \
 # --- START OF CONTAINER SCRIPT ---
 set -euo pipefail
 
-HPCC_DIR="${APP_DIR_REL}/upstream/hpcc"
+# use absolute dir 
+REPO_ROOT="/work/repo"
+APP_DIR="${REPO_ROOT}/${APP_DIR_REL}"
+
+HPCC_DIR="${APP_DIR}/upstream/hpcc"
 HPL_DIR="${HPCC_DIR}/hpl"
-TEMPLATE="${APP_DIR_REL}/configs/Make.${MAKE_ARCH}.template"
+TEMPLATE="${APP_DIR}/configs/Make.${MAKE_ARCH}.template"
 MAKEFILE_DST="${HPL_DIR}/Make.${MAKE_ARCH}"
 BUILD_OUT_DIR="${APP_DIR_REL}/build/${ARCH}"
 BIN_OUT="${BUILD_OUT_DIR}/hpcc_${ARCH}"
@@ -82,6 +86,14 @@ uname -m
 
 echo ">> MPI Compiler:"
 mpicc --version | head -n 1
+
+echo ">> HPCC_DIR=${HPCC_DIR}"
+echo ">> HPL_DIR=${HPL_DIR}"
+
+# checking hpl.h
+echo ">> Checking hpl.h:"
+test -f "${HPL_DIR}/include/hpl.h"
+ls -l "${HPL_DIR}/include/hpl.h"
 
 echo ">> Generating HPCC/HPL Makefile..."
 sed "s|@HPCC_HPL_DIR@|${HPL_DIR}|g" "${TEMPLATE}" > "${MAKEFILE_DST}"
@@ -115,7 +127,7 @@ EOF
 # ==============================================================================
 # 5. Verification
 # ==============================================================================
-log_info "Native HPCC binary generated successfully:"
+log_info "RISC-V HPCC binary generated successfully:"
 echo "${BIN_DST}"
 
 echo
