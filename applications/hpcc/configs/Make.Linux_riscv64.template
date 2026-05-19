@@ -1,0 +1,43 @@
+SHELL        = /bin/sh
+
+CD           = cd
+CP           = cp
+LN_S         = ln -fs
+MKDIR        = mkdir -p
+RM           = /bin/rm -f
+TOUCH        = touch
+
+ARCH         = Linux_riscv64
+
+TOPdir       = @HPCC_HPL_DIR@
+INCdir       = $(TOPdir)/include
+BINdir       = $(TOPdir)/bin/$(ARCH)
+LIBdir       = $(TOPdir)/lib/$(ARCH)
+
+HPLlib       = $(LIBdir)/libhpl.a
+
+MPdir        =
+MPinc        =
+MPlib        =
+
+LAdir        =
+LAinc        =
+LAlib        = -lopenblas
+
+F2CDEFS      = -DAdd_ -DStringSunStyle
+HPL_OPTS     = -DHPL_CALL_CBLAS
+
+HPL_INCLUDES = -I$(INCdir) -I$(INCdir)/$(ARCH) $(LAinc) $(MPinc)
+HPL_LIBS     = $(HPLlib) $(LAlib) $(MPlib) -lm
+
+HPL_DEFS     = $(F2CDEFS) $(HPL_OPTS) $(HPL_INCLUDES)
+
+CC           = mpicc
+CCNOOPT      = $(HPL_DEFS) -O0 -fcommon
+CCFLAGS      = $(HPL_DEFS) -O2 -fomit-frame-pointer -fcommon
+LINKER       = mpicc
+LINKFLAGS    = $(CCFLAGS)
+
+ARCHIVER     = ar
+ARFLAGS      = rc
+RANLIB       = ranlib
