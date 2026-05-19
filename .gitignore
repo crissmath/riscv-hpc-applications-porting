@@ -1,0 +1,91 @@
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Compiled objects and binaries
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+
+# HPCC generated source/build folders
+applications/*/upstream/
+applications/*/build/native/*
+applications/*/build/riscv64/*
+
+# Keep placeholder files
+!applications/*/build/.gitkeep
+
+# Generated reports
+applications/*/reports/*.json
+applications/*/reports/*.txt
+applications/*/reports/*.log
+applications/*/reports/*.md
+
+# Keep report folder placeholder
+!applications/*/reports/.gitkeep
+
+# Runtime outputs
+hpccoutf.txt
+hpccinf.txt
+*.stdout
+*.stderr# Operating system files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Compiled objects and binaries
+*.o
+*.a
+*.so
+*.dylib
+*.exe
+*.out
+
+# HPCC generated source/build folders
+applications/*/upstream/
+applications/*/build/native/*
+applications/*/build/riscv64/*
+
+# Keep placeholder files
+!applications/*/build/.gitkeep
+
+# Generated reports
+applications/*/reports/*.json
+applications/*/reports/*.txt
+applications/*/reports/*.log
+applications/*/reports/*.md
+
+# Keep report folder placeholder
+!applications/*/reports/.gitkeep
+
+# Runtime outputs
+hpccoutf.txt
+hpccinf.txt
+*.stdout
+*.stderr
