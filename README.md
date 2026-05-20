@@ -1,281 +1,120 @@
-# HPCC RISC-V Porting
+# RISC-V HPC Applications Porting
 
-HPCC porting workflow for:
+Repository for reproducible RISC-V porting workflows for HPC applications.
 
-- native x86_64
-- riscv64 Docker userland using QEMU/binfmt
+The objective is to keep one isolated workflow per application, including source fetch, native baseline, riscv64 build, QEMU/binfmt execution, output parsing, validation reports, and porting notes.
 
-The workflow builds HPCC, runs a small validation input, parses `hpccoutf.txt`, and compares native vs riscv64 reports.
-
-## Status
-
-| Component | Status |
-|---|---:|
-| HPCC source fetch | Done |
-| Native x86_64 build | Done |
-| Native x86_64 run | Done |
-| Native JSON report | Done |
-| riscv64 Docker image | Done |
-| riscv64 HPCC build | Done |
-| riscv64/QEMU run | Done |
-| riscv64 JSON report | Done |
-| Native vs riscv64 comparison | Done |
-
-## Directory Layout
+## Repository Structure
 
 ```text
-applications/hpcc/
-├── build/                         # generated locally
-│   ├── native/
-│   └── riscv64/
-├── configs/
-│   ├── hpccinf.small.txt
-│   ├── Make.Linux_x86_64.template
-│   └── Make.Linux_riscv64.template
-├── docker/
-│   └── Dockerfile.riscv64
-├── docs/
-├── reports/                       # generated locally
-├── scripts/
-│   ├── fetch_hpcc.sh
-│   ├── build_native.sh
-│   ├── run_native.sh
-│   ├── build_riscv64_container.sh
-│   ├── run_riscv64_container.sh
-│   ├── parse_hpcc_output.py
-│   └── compare_hpcc_reports.py
-└── upstream/                      # generated locally
-    └── hpcc/
+applications/
+    hpcc/
+        configs/
+        docker/
+        docs/
+        scripts/
+        build/       # generated locally
+        reports/     # generated locally
+        upstream/    # generated locally
+
+docs/
+    repository-level documentation
+
+scripts/
+    repository-level helper scripts
+
+templates/
+    reusable application porting templates
 ```
 
-## Target Application
+## Applications
 
-HPCC is the HPC Challenge benchmark suite.
+| Application | Category | Status | Documentation |
+|---|---|---:|---|
+| HPCC | HPC benchmark suite | Working | [applications/hpcc](applications/hpcc) |
+| Graph500 | Graph analytics benchmark | Planned | Pending |
+| Eigen | C++ linear algebra library | Planned | Pending |
+| MATLAB/Octave workloads | Numerical computing workloads | Planned | Pending |
 
-Benchmark components:
+## Current Validated Target
+
+### HPCC
+
+HPCC is the first application-level porting workflow in this repository.
+
+Validated targets:
+
+| Target | Execution | Status | Parsed Metrics |
+|---|---|---:|---:|
+| x86_64 | native | PASS | 143 |
+| riscv64 | qemu-container | PASS | 143 |
+
+HPCC workflow:
 
 ```text
-HPL
-DGEMM
-STREAM
-RandomAccess
-FFT
-PTRANS
-MPI communication tests
+step 1. fetch upstream HPCC source
+step 2. build native x86_64 binary
+step 3. run native validation input
+step 4. parse native hpccoutf.txt
+step 5. build riscv64 binary inside riscv64 Docker userland
+step 6. run riscv64 binary using QEMU/binfmt
+step 7. parse riscv64 hpccoutf.txt
+step 8. compare native and riscv64 reports
 ```
 
-## Build Model
-
-| Target | Build Mode | Execution Mode |
-|---|---|---|
-| x86_64 | native build | native execution |
-| riscv64 | riscv64 Docker userland | QEMU/binfmt execution |
-
-The riscv64 binary is generated inside a riscv64 Ubuntu container.
-
-Expected binary type:
+HPCC documentation:
 
 ```text
-ELF 64-bit LSB pie executable, UCB RISC-V, RVC, double-float ABI
+applications/hpcc/README.md
 ```
 
-## Workflow
+Comparison snapshot:
 
 ```text
-step 1. fetch HPCC source
-step 2. generate HPL Makefile for x86_64
-step 3. build HPCC natively
-step 4. run native HPCC with small input
-step 5. parse native hpccoutf.txt
-step 6. generate native JSON report
-step 7. generate HPL Makefile for riscv64
-step 8. build HPCC inside riscv64 container
-step 9. run riscv64 binary inside riscv64 container
-step 10. parse riscv64 hpccoutf.txt
-step 11. generate riscv64 JSON report
-step 12. compare native and riscv64 reports
+applications/hpcc/docs/hpcc_comparison_snapshot.md
 ```
 
-## Dependencies
+## General Porting Model
 
-Native build:
+Each application should follow this structure:
 
 ```text
-build-essential
-openmpi-bin
-libopenmpi-dev
-libopenblas-dev
-python3
+applications/<app>/
+    configs/     input files and build templates
+    docker/      target-specific container definitions
+    docs/        strategy notes, issues, snapshots
+    scripts/     fetch, build, run, parse, compare
+    build/       generated binaries and runtime outputs
+    reports/     generated reports
+    upstream/    external source code
 ```
 
-RISC-V build:
+## Validation Model
+
+Each porting workflow should provide:
 
 ```text
-Docker
-QEMU/binfmt
-linux/riscv64 Ubuntu container
-OpenMPI
-OpenBLAS
+step 1. native x86_64 reference build
+step 2. native x86_64 reference run
+step 3. riscv64 build
+step 4. riscv64 execution through QEMU/binfmt or hardware
+step 5. output parser
+step 6. JSON or Markdown report
+step 7. documented limitations
 ```
 
-## Docker RISC-V Check
+## QEMU Scope
 
-Check riscv64 container execution:
-
-```bash
-docker run --rm --platform linux/riscv64 ubuntu:24.04 uname -m
-```
-
-Expected output:
-
-```text
-riscv64
-```
-
-Install binfmt support if needed:
-
-```bash
-docker run --privileged --rm tonistiigi/binfmt --install riscv64
-```
-
-## Commands
-
-### Fetch HPCC
-
-```bash
-bash applications/hpcc/scripts/fetch_hpcc.sh
-```
-
-### Build Native x86_64
-
-```bash
-bash applications/hpcc/scripts/build_native.sh
-```
-
-### Run Native x86_64
-
-```bash
-bash applications/hpcc/scripts/run_native.sh
-```
-
-Generated files:
-
-```text
-applications/hpcc/build/native/run/hpccoutf.txt
-applications/hpcc/reports/hpcc_native_x86_64_report.json
-```
-
-### Build riscv64
-
-```bash
-bash applications/hpcc/scripts/build_riscv64_container.sh
-```
-
-Generated binary:
-
-```text
-applications/hpcc/build/riscv64/hpcc_riscv64
-```
-
-Check binary:
-
-```bash
-file applications/hpcc/build/riscv64/hpcc_riscv64
-```
-
-### Run riscv64 with QEMU/binfmt
-
-```bash
-NP=1 RUN_TIMEOUT=900 bash applications/hpcc/scripts/run_riscv64_container.sh
-```
-
-Generated files:
-
-```text
-applications/hpcc/build/riscv64/run/hpccoutf.txt
-applications/hpcc/reports/hpcc_riscv64_qemu_report.json
-```
-
-### Compare Reports
-
-```bash
-python3 applications/hpcc/scripts/compare_hpcc_reports.py \
-  --native applications/hpcc/reports/hpcc_native_x86_64_report.json \
-  --riscv applications/hpcc/reports/hpcc_riscv64_qemu_report.json \
-  --output applications/hpcc/reports/hpcc_comparison_report.md
-```
-
-Generated file:
-
-```text
-applications/hpcc/reports/hpcc_comparison_report.md
-```
-
-## Report Format
-
-The parser extracts HPCC key/value metrics from `hpccoutf.txt`.
-
-JSON fields:
-
-```text
-application
-target
-execution
-status
-input_file
-generated_at_utc
-line_count
-parsed_key_value_count
-metrics
-```
-
-## Result Snapshot
-
-| Target | Execution | Status | Lines | Parsed Metrics |
-|---|---|---:|---:|---:|
-| x86_64 | native | PASS | 536 | 143 |
-| riscv64 | qemu-container | PASS | 536 | 143 |
-
-## Parsed Metrics
-
-Selected metrics:
-
-```text
-Success
-CommWorldProcs
-HPL_N
-HPL_NB
-HPL_Tflops
-HPL_RnormI
-PTRANS_GBs
-PTRANS_residual
-MPIFFT_Gflops
-MPIFFT_maxErr
-MPIRandomAccess_GUPs
-MPIRandomAccess_Errors
-SingleDGEMM_Gflops
-StarDGEMM_Gflops
-SingleSTREAM_Triad
-StarSTREAM_Triad
-```
-
-## Validation Criteria
-
-```text
-step 1. HPCC binary exists
-step 2. binary has expected target architecture
-step 3. execution completes without timeout
-step 4. hpccoutf.txt is generated
-step 5. output is non-empty
-step 6. output parser extracts metrics
-step 7. JSON report status is PASS
-step 8. native and riscv64 reports share common metrics
-```
-
-## QEMU Limitation
-
-The riscv64 run uses QEMU/binfmt for functional validation.
+QEMU/binfmt is used for functional validation.
 
 QEMU results are not RISC-V hardware performance results.
 
 Hardware execution is required for final performance analysis.
+
+## Related Repository
+
+Initial RISC-V HPC proof-of-concept repository:
+
+```text
+https://github.com/crissmath/RISCV-HPC-Life
+```
